@@ -1,5 +1,7 @@
 # Déchiffreur d'écritures anciennes
 
+![tests](https://github.com/Atahulpa/dechiffreur-ecritures-anciennes/actions/workflows/tests.yml/badge.svg)
+
 Une image ou du texte en écriture ancienne → les signes → leur lecture → un sens.
 Hiéroglyphes, akkadien (cunéiforme), ougaritique, vieux-perse, linéaire B, phénicien.
 Tout tourne en local, avec PyTorch, sur un ordinateur portable.
@@ -15,7 +17,6 @@ Python 3.10 ou plus récent.
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
-.venv/bin/python entrainer.py --minutes 6   # une fois : modèle des hiéroglyphes
 .venv/bin/python serveur.py
 ```
 
@@ -80,6 +81,7 @@ traduit par des spécialistes, pour contrôler la machine.
 ## Limites
 
 - Hiéroglyphes sur photo : il faut souvent encadrer les signes à la main.
+- Avec le modèle fourni, des signes empilés sont parfois lus dans le mauvais ordre.
 - Tablettes : époque néo-assyrienne seulement, et beaucoup de signes restent mal lus.
 - La traduction akkadienne est en anglais et **peut inventer**, surtout sur les lettres.
 - Hiéroglyphes traduits mot à mot, sans grammaire. Le lexique français a été écrit sans

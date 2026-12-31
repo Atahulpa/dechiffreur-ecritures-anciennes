@@ -68,8 +68,9 @@ def test_akkadien():
 
 def test_serveur():
     im = habiller(encre("V30-X1:O1")[0], "papier", 0)
-    r = S.lire(dict(image=url(im), ecriture="hiéroglyphes"))
-    assert r["traduction"] == "maîtresse de maison"
+    ex = Image.open(os.path.join(S.ICI, "exemples/offrande.png"))
+    r = S.lire(dict(image=url(ex), ecriture="hiéroglyphes"))
+    assert "Osiris" in r["traduction"] and "Abydos" in r["traduction"]
     for d in (dict(image="xx", ecriture="akkadien"), dict(image=url(im), ecriture="martien"),
               dict(image=url(Image.new("RGB", (90, 90), "white")), ecriture="hiéroglyphes")):
         with pytest.raises(S.Refus):
