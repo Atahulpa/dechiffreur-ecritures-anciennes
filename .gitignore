@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.claude/
+.DS_Store
+journaux/
+# données de tiers et tout ce qui en est tiré : préparés par preparer.py
+donnees/*
+!donnees/photos_cdli.py
+exemples/tablette.jpg
+modeles/cuneiforme.pt
+modeles/hieroglyphes_reel.pt
+# anciens emplacements
+/*.pt
+/*.pkl

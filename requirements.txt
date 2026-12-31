@@ -1,0 +1,6 @@
+torch>=2.5
+numpy>=2.0
+pillow>=11
+scipy>=1.14
+fonttools>=4.50
+tokenizers>=0.21,<0.22

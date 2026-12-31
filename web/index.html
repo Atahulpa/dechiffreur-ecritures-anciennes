@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Déchiffreur d'écritures anciennes</title>
+<style>
+@font-face{font-family:"Noto Sans Egyptian Hieroglyphs";src:url(/polices/NotoSansEgyptianHieroglyphs-Regular.ttf);font-display:swap}
+@font-face{font-family:"Noto Sans Cuneiform";src:url(/polices/NotoSansCuneiform-Regular.ttf);font-display:swap}
+@font-face{font-family:"Noto Sans Ugaritic";src:url(/polices/NotoSansUgaritic-Regular.ttf);font-display:swap}
+@font-face{font-family:"Noto Sans Old Persian";src:url(/polices/NotoSansOldPersian-Regular.ttf);font-display:swap}
+@font-face{font-family:"Noto Sans Linear B";src:url(/polices/NotoSansLinearB-Regular.ttf);font-display:swap}
+@font-face{font-family:"Noto Sans Phoenician";src:url(/polices/NotoSansPhoenician-Regular.ttf);font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10131f);--ink:light-dark(#14182b,#eceef8);--doux:light-dark(#5a607a,#a5abc6);--lapis:#2340a8;--fond2:light-dark(#edf0fa,#1a1f33);--trait:light-dark(#cbd2ea,#343c5e);--lien:light-dark(#2340a8,#9db2ff);--cor:light-dark(#c23a1e,#ff8a6b)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;overflow-x:clip}
+.g{font-family:"Noto Sans Egyptian Hieroglyphs","Noto Sans Cuneiform","Noto Sans Ugaritic","Noto Sans Old Persian","Noto Sans Linear B","Noto Sans Phoenician",sans-serif}
+header{background:var(--lapis);color:#fff;padding:20px max(4vw,16px) 0}
+h1{font-size:clamp(24px,4vw,36px);line-height:1.1;margin:0 0 16px;text-wrap:balance}
+[role=tablist]{display:flex;gap:4px;overflow-x:auto}
+[role=tab]{flex:none;background:none;border:0;color:#fff;padding:8px 14px;min-height:56px;border-radius:8px 8px 0 0;display:flex;gap:9px;align-items:center;font:inherit;cursor:pointer}
+[role=tab] .g{font-size:24px;line-height:1}
+[role=tab][aria-selected=true]{background:var(--bg);color:var(--ink);font-weight:600}
+main{padding:24px max(4vw,16px) 56px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:32px;max-width:1500px;margin:auto;align-items:start}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+button,select,textarea{font:inherit;color:inherit}
+.b{background:var(--fond2);border:1px solid var(--trait);border-radius:7px;min-height:44px;padding:8px 14px;cursor:pointer}
+.b:hover{border-color:var(--lien)}.b[aria-pressed=true]{border-color:var(--cor);color:var(--cor);font-weight:600}
+.p{background:var(--lapis);border-color:var(--lapis);color:#fff;font-weight:600}.b:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--cor);outline-offset:2px}
+.r{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+#zone{position:relative;background:var(--fond2);border-radius:10px;min-height:220px;display:grid;place-items:center;overflow:auto;max-height:74vh}
+#zone.sur{outline:3px dashed var(--cor)}
+#vide{text-align:center;padding:36px 20px;color:var(--doux)}#vide strong{display:block;color:var(--ink);font-size:20px;margin-bottom:4px}
+#cadre{position:relative;width:100%}#cadre img{display:block;width:100%}
+#cadre svg{position:absolute;inset:0;width:100%;height:100%}
+#cadre.dessin svg{cursor:crosshair;touch-action:none}
+rect{fill:transparent;stroke:#2b5cff;stroke-width:2;vector-effect:non-scaling-stroke;cursor:pointer}
+rect.f{stroke:#e2502f}rect.s{stroke:#ffb300;stroke-width:4;fill:#ffb30033}rect.m{stroke:#e2502f;stroke-dasharray:5 3}
+h2{font-size:15px;margin:22px 0 6px;color:var(--doux);font-weight:600}h2:first-child{margin-top:0}
+#trad{font-size:clamp(19px,2.2vw,25px);line-height:1.35;white-space:pre-line;overflow-wrap:anywhere;margin:0}
+#lit{font-size:18px;white-space:pre-line;overflow-wrap:anywhere;margin:0}
+.l{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}.l.dg{flex-direction:row-reverse}
+.l button{background:none;border:1px solid transparent;border-bottom:3px solid #2b5cff;border-radius:5px;padding:4px 6px;min-width:40px;min-height:52px;cursor:pointer;text-align:center}
+.l button.f{border-bottom-color:#e2502f}.l button[aria-pressed=true]{background:var(--fond2);border-color:var(--cor)}
+.l .g{font-size:28px;line-height:1.25;display:block}.l small{font-size:13px;color:var(--doux);display:block;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#choix{background:var(--fond2);border-radius:8px;padding:12px;margin:0 0 12px}#choix p{margin:0 0 8px}
+#choix .g{font-size:26px;line-height:1.2}
+#msg{min-height:24px;margin:0 0 8px;color:var(--doux)}#msg.e{color:var(--cor);font-weight:600}
+textarea{width:100%;min-height:84px;padding:10px;border:1px solid var(--trait);border-radius:8px;background:var(--bg);font-size:18px}
+#note{background:var(--fond2);border-radius:8px;padding:10px 12px;margin:0 0 16px;font-size:15px}.pr{margin:0 0 10px;font-size:15px;overflow-wrap:anywhere}.pr small{display:block;color:var(--doux);font-size:13px}#avis{color:var(--doux);font-size:15px;margin:14px 0 0;max-width:70ch}
+[hidden]{display:none!important}
+</style></head><body>
+<header><h1>Déchiffreur d'écritures anciennes</h1><div role="tablist" id="onglets" aria-label="Écriture"></div></header>
+<main>
+<section aria-label="Image">
+ <div class="r"><button class="b p" id="choisir">Choisir une image</button><input type="file" id="fichier" accept="image/*" hidden>
+  <button class="b" id="dessin" aria-pressed="false" disabled>Encadrer les signes</button>
+  <button class="b" id="annuler" hidden>Annuler le dernier</button><button class="b p" id="relire" hidden>Lire les cadres</button>
+  <select class="b" id="sens" aria-label="Sens de lecture"><option value="auto">Sens automatique</option><option value="gd">Gauche → droite</option><option value="dg">Droite → gauche</option></select></div>
+ <div id="zone"><div id="vide"><strong>Dépose une image ici</strong>ou colle-la avec ⌘V. Rien ne quitte ton ordinateur.</div>
+  <div id="cadre" hidden><img id="img" alt="Image à déchiffrer"><svg id="svg" preserveAspectRatio="none"></svg></div></div>
+ <div class="r" id="ex" style="margin-top:12px"></div>
+ <p id="avis"></p>
+</section>
+<section aria-label="Lecture">
+ <p id="msg" role="status"></p>
+ <div id="res" hidden><p id="note"></p><h2 id="ht">Traduction</h2><p id="trad"></p><h2>Translittération</h2><p id="lit"></p>
+ <div id="bp" hidden><h2>Passages voisins, traduits par des spécialistes</h2><div id="pr"></div></div><div id="bs"><h2 style="margin-top:22px">Signes reconnus</h2><div id="choix" hidden></div><div id="signes"></div></div></div>
+ <h2><label for="texte">Ou colle du texte</label></h2><textarea id="texte" class="g"></textarea>
+ <div class="r" style="margin-top:8px"><button class="b" id="traduire">Traduire ce texte</button></div>
+</section></main>
+<script>{
+const $=i=>document.getElementById(i);
+const E={
+"hiéroglyphes":{g:"𓂀",t:"𓇓𓏏𓊵𓏙𓊨𓁹𓀭",a:"Sur une photo, encadre les signes à la main : c'est bien plus fiable. Traduction mot à mot, en français ou en anglais selon le lexique."},
+"akkadien":{g:"𒀭",t:"𒀀𒈾𒈗𒁁𒉌𒅀",a:"Pour des tablettes néo-assyriennes (900 à 600 av. J.-C.). Sur photo, environ un signe sur deux est mal lu : vérifie-les avant de croire la traduction. Coller du texte cunéiforme donne une bonne translittération (93 %). La traduction anglaise est correcte sur les formules, mais invente souvent sur les lettres : compare avec les passages voisins."},
+"ougaritique":{g:"𐎀",t:"𐎎𐎍𐎋𐎟𐎜𐎂𐎗𐎚",a:"Texte imprimé ou dessiné seulement : pas testé sur de vraies tablettes. Petit lexique."},
+"vieux-perse":{g:"𐎠",t:"𐎭𐎠𐎼𐎹𐎺𐎢𐏁𐏐𐎧𐏁𐎠𐎹𐎰𐎡𐎹",a:"Texte imprimé ou dessiné seulement : pas testé sur de vrais reliefs. Petit lexique."},
+"linéaire B":{g:"𐀀",t:"𐀒𐀜𐀰",a:"Texte imprimé ou dessiné seulement : pas testé sur de vraies tablettes. Petit lexique."},
+"phénicien":{g:"𐤀",t:"𐤌𐤋𐤊 𐤑𐤃𐤍",a:"Texte imprimé ou dessiné seulement : pas testé sur de vraies stèles. Se lit de droite à gauche."}};
+let ecr="hiéroglyphes",data=null,res=null,sel=null,mains=[],mode=false,tour=0,ex=[];
+const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+const dire=(t,e)=>{$("msg").textContent=t;$("msg").className=e?"e":""};
+const G=t=>el("span",{className:"g",textContent:t});
+function onglets(){$("onglets").replaceChildren(...Object.keys(E).map(k=>{const b=el("button",{onclick:()=>changer(k)},G(E[k].g),k[0].toUpperCase()+k.slice(1));b.role="tab";b.setAttribute("aria-selected",k==ecr);return b}))}
+function changer(k){ecr=k;res=sel=null;mains=[];tour++;setMode(false);onglets();$("avis").textContent=E[k].a;$("texte").value=E[k].t;$("sens").hidden=k!="hiéroglyphes";$("dessin").hidden=!["hiéroglyphes","akkadien"].includes(k);$("res").hidden=true;dire(data?"Écriture changée.":"");dessiner();exemples();if(data)lire()}
+function exemples(){$("ex").replaceChildren(...ex.filter(x=>x.ecriture==ecr).map(x=>el("button",{className:"b",textContent:x.nom,onclick:async()=>ouvrir(await(await fetch("/exemples/"+x.f)).blob())})))}
+function ouvrir(f){if(!f||!f.type.startsWith("image/"))return dire("Ce fichier n'est pas une image.",1);if(f.size>30e6)return dire("Fichier trop lourd : 30 Mo au maximum.",1);
+ const n=++tour,r=new FileReader();r.onload=()=>{const i=$("img");i.onload=()=>{if(n!=tour)return;data=r.result;res=sel=null;mains=[];$("vide").hidden=true;$("cadre").hidden=false;$("dessin").disabled=false;setMode(false);$("res").hidden=true;$("svg").setAttribute("viewBox",`0 0 ${i.naturalWidth} ${i.naturalHeight}`);dessiner();lire()};i.onerror=()=>dire("Ce format d'image n'est pas lisible ici. Essaie un PNG ou un JPEG.",1);i.src=r.result};r.readAsDataURL(f)}
+async function api(u,d){const n=++tour;try{const r=await fetch(u,{method:"POST",body:JSON.stringify(d)}),j=await r.json();if(n!=tour)return;if(!r.ok)throw Error(j.erreur);return j}catch(e){if(n==tour)dire(e instanceof TypeError?"Le serveur ne répond plus. Relance serveur.py.":e.message,1)}}
+async function lire(b){dire("Lecture en cours…");$("res").hidden=true;res=null;dessiner();const j=await api("/api/lire",{image:data,ecriture:ecr,sens:$("sens").value,boites:b});if(j){res=j;sel=null;const s=j.lignes.flat(),d=s.filter(x=>x.confiance<.6).length;dire(`${s.length} signe${s.length>1?"s":""}`+(d?`, dont ${d} incertain${d>1?"s":""} (en rouge)`:""));montrer()}}
+function montrer(){$("res").hidden=false;$("note").textContent=res.note||"";$("note").hidden=!res.note;$("ht").textContent=ecr=="akkadien"?"Traduction automatique (anglais)":"Mot à mot";$("trad").textContent=res.traduction||"—";$("lit").textContent=res.translitteration||"—";$("bp").hidden=!res.proches?.length;$("pr").replaceChildren(...(res.proches||[]).map(p=>el("p",{className:"pr"},el("b",{textContent:`Ressemblance ${Math.round(p.score*100)} % · `}),p.anglais,el("small",{textContent:p.lu}))));$("bs").hidden=!res.lignes.length;
+ $("signes").replaceChildren(...res.lignes.map(l=>el("div",{className:"l"+(res.sens=="dg"?" dg":"")},...l.map(s=>{const b=el("button",{className:s.confiance<.6?"f":"",title:`${s.code} · ${Math.round(s.confiance*100)} %`,onclick:()=>choisir(s)},G(s.signe),el("small",{textContent:s.code}));b.setAttribute("aria-pressed",s==sel);return b}))));
+ const c=$("choix");c.hidden=!sel;if(sel)c.replaceChildren(el("p",{},`${sel.code||"Signe"} : ${sel.corrige?"corrigé par toi":Math.round(sel.confiance*100)+" % de confiance"}. Autres lectures possibles :`),el("div",{className:"r",style:"margin:0"},...sel.autres.map(a=>el("button",{className:"b",title:a.code,onclick:()=>corriger(a)},G(a.signe),a.code?" "+a.code:""))));dessiner()}
+function choisir(s){sel=sel==s?null:s;montrer()}
+async function corriger(a){const v={signe:sel.signe,code:sel.code};sel.autres=[v,...sel.autres.filter(x=>x!=a)];Object.assign(sel,a,{confiance:1,corrige:true});montrer();dire("Nouvelle traduction…");
+ const t=res.lignes.map(l=>l.map(s=>ecr=="akkadien"&&s.confiance<.35?"…":s.signe).join("")).join("\n"),j=await api("/api/texte",{ecriture:ecr,texte:t});if(j){res={...res,note:"",traduction:j.traduction,translitteration:j.translitteration,proches:j.proches};dire("Traduction mise à jour.");montrer()}}
+const R=(b,c,f)=>{const r=document.createElementNS("http://www.w3.org/2000/svg","rect");r.setAttribute("x",b[0]);r.setAttribute("y",b[1]);r.setAttribute("width",Math.max(0,b[2]-b[0]));r.setAttribute("height",Math.max(0,b[3]-b[1]));r.setAttribute("class",c);if(f)r.onclick=f;return r};
+let prov=null;
+function dessiner(){const s=$("svg");if(mode)s.replaceChildren(...[...mains,...(prov?[prov]:[])].map(b=>R(b,"m")));else s.replaceChildren(...(res?.lignes||[]).flat().map(x=>R(x.boite,x==sel?"s":x.confiance<.6?"f":"",()=>choisir(x))));$("annuler").disabled=$("relire").disabled=!mains.length}
+function setMode(m){mode=m;prov=null;$("dessin").setAttribute("aria-pressed",m);$("cadre").classList.toggle("dessin",m);$("annuler").hidden=$("relire").hidden=!m;if(m)dire("Trace un cadre autour de chaque signe, puis « Lire les cadres ».");dessiner()}
+const pt=e=>{const r=$("svg").getBoundingClientRect(),i=$("img");return[Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*i.naturalWidth,Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))*i.naturalHeight]};
+let dep=null;const cad=(a,b)=>[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[0],b[0]),Math.max(a[1],b[1])];
+$("svg").onpointerdown=e=>{if(mode){dep=pt(e);$("svg").setPointerCapture(e.pointerId);e.preventDefault()}};
+$("svg").onpointermove=e=>{if(dep){prov=cad(dep,pt(e));dessiner()}};
+$("svg").onpointerup=e=>{if(dep){const b=cad(dep,pt(e));dep=prov=null;if(b[2]-b[0]>5&&b[3]-b[1]>5)mains.push(b);dessiner()}};
+$("svg").onpointercancel=()=>{dep=prov=null;dessiner()};
+$("dessin").onclick=()=>setMode(!mode);$("annuler").onclick=()=>{mains.pop();dessiner()};$("relire").onclick=()=>{const b=mains;setMode(false);lire(b)};
+$("choisir").onclick=()=>$("fichier").click();$("fichier").onchange=e=>{ouvrir(e.target.files[0]);e.target.value=""};
+$("sens").onchange=()=>data&&lire(mains.length?mains:undefined);
+$("traduire").onclick=async()=>{dire("Traduction en cours…");const j=await api("/api/texte",{ecriture:ecr,texte:$("texte").value});if(j){res=j;sel=null;dire("");montrer()}};
+addEventListener("paste",e=>{const f=[...e.clipboardData.files][0];if(f){e.preventDefault();ouvrir(f)}});
+addEventListener("dragover",e=>{e.preventDefault();$("zone").classList.add("sur")});
+addEventListener("dragleave",e=>{if(!e.relatedTarget)$("zone").classList.remove("sur")});
+addEventListener("drop",e=>{e.preventDefault();$("zone").classList.remove("sur");ouvrir(e.dataTransfer.files[0])});
+changer(ecr);fetch("/api/exemples").then(r=>r.json()).then(j=>{ex=j;exemples()});
+}</script></body></html>
