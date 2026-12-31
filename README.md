@@ -1,7 +1,5 @@
 # Déchiffreur d'écritures anciennes
 
-![tests](https://github.com/Atahulpa/dechiffreur-ecritures-anciennes/actions/workflows/tests.yml/badge.svg)
-
 Une image ou du texte en écriture ancienne → les signes → leur lecture → un sens.
 Hiéroglyphes, akkadien (cunéiforme), ougaritique, vieux-perse, linéaire B, phénicien.
 Tout tourne en local, avec PyTorch, sur un ordinateur portable.
