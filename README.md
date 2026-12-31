@@ -45,8 +45,8 @@ En ligne de commande, pour les hiéroglyphes :
 | Hiéroglyphes sur images générées | environ 98 % des signes |
 | Hiéroglyphes : relief d'Ounas jamais vu, signes découpés (photo) | 92 % |
 | Hiéroglyphes : une photo d'Abydos, signes encadrés (photo) | 8 sur 17, 15 sur 17 dans les 5 premiers |
-| Cunéiforme : signes bien lus, cadres donnés (photo) | 52 % |
-| Cunéiforme : signes trouvés et bien lus (photo) | 35 % |
+| Cunéiforme : signes bien lus, cadres donnés (photo) | 71 % |
+| Cunéiforme : signes trouvés et bien lus (photo) | 49 % |
 | Akkadien : signes vers translittération | 93 % |
 | Akkadien : traduction anglaise | BLEU 23 |
 
